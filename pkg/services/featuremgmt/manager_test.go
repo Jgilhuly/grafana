@@ -65,4 +65,19 @@ func TestFeatureManager(t *testing.T) {
 		require.False(t, ft.IsEnabledGlobally("b"))
 		require.False(t, ft.IsEnabledGlobally("c"))
 	})
+
+	t.Run("set enabled updates runtime state", func(t *testing.T) {
+		ft := WithManager("a", false, "b", true)
+		require.False(t, ft.IsEnabledGlobally("a"))
+		require.True(t, ft.IsEnabledGlobally("b"))
+
+		require.NoError(t, ft.SetEnabled("a", true))
+		require.True(t, ft.IsEnabledGlobally("a"))
+
+		require.NoError(t, ft.SetEnabled("b", false))
+		require.False(t, ft.IsEnabledGlobally("b"))
+
+		err := ft.SetEnabled("missing", true)
+		require.Error(t, err)
+	})
 }

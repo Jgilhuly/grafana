@@ -170,6 +170,10 @@ func (s *ServiceImpl) GetNavTree(c *contextmodel.ReqContext, prefs *pref.Prefere
 		return nil, err
 	}
 
+	if featureFlagsNode := s.getFeatureFlagsNode(c); featureFlagsNode != nil {
+		treeRoot.AddSection(featureFlagsNode)
+	}
+
 	s.addHelpLinks(treeRoot, c)
 
 	if err := s.addAppLinks(treeRoot, c); err != nil {
