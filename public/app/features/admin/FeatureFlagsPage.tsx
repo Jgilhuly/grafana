@@ -49,27 +49,24 @@ export default function FeatureFlagsPage() {
     setFlags(result);
   }, []);
 
-  const [, updateFlag] = useAsyncFn(
-    async (name: string, enabled: boolean) => {
-      setError(null);
-      try {
-        const updated = await getBackendSrv().put<FeatureFlagDTO>(`/api/feature-toggles/${name}`, { enabled });
-        setFlags((current) =>
-          current.map((flag) => (flag.name === name ? { ...flag, enabled: updated.enabled } : flag))
-        );
+  const [, updateFlag] = useAsyncFn(async (name: string, enabled: boolean) => {
+    setError(null);
+    try {
+      const updated = await getBackendSrv().put<FeatureFlagDTO>(`/api/feature-toggles/${name}`, { enabled });
+      setFlags((current) => current.map((flag) => (flag.name === name ? { ...flag, enabled: updated.enabled } : flag)));
 
-        // Keep the frontend config in sync for immediate effect on frontend-only flags.
-        (config.featureToggles as Record<string, boolean>)[name] = enabled;
+      // Keep the frontend config in sync for immediate effect on frontend-only flags.
+      Reflect.set(config.featureToggles, name, enabled);
 
-        if (updated.requiresRestart) {
-          setRestartRequired(true);
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t('admin.feature-flags.update-error', 'Failed to update feature flag'));
+      if (updated.requiresRestart) {
+        setRestartRequired(true);
       }
-    },
-    []
-  );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : t('admin.feature-flags.update-error', 'Failed to update feature flag')
+      );
+    }
+  }, []);
 
   const onToggle = useCallback(
     (flag: FeatureFlagDTO) => {
@@ -160,16 +157,10 @@ export default function FeatureFlagsPage() {
                           {(flag.requiresRestart || flag.frontendOnly) && (
                             <Stack direction="row" gap={1}>
                               {flag.requiresRestart && (
-                                <Badge
-                                  text={t('admin.feature-flags.badge.restart', 'Restart')}
-                                  color="orange"
-                                />
+                                <Badge text={t('admin.feature-flags.badge.restart', 'Restart')} color="orange" />
                               )}
                               {flag.frontendOnly && (
-                                <Badge
-                                  text={t('admin.feature-flags.badge.frontend', 'Frontend')}
-                                  color="blue"
-                                />
+                                <Badge text={t('admin.feature-flags.badge.frontend', 'Frontend')} color="blue" />
                               )}
                             </Stack>
                           )}
