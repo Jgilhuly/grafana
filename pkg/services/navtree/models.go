@@ -44,6 +44,7 @@ const (
 	NavIDDrilldown            = "drilldown"
 	NavIDAdaptiveTelemetry    = "adaptive-telemetry"
 	NavIDCfg                  = "cfg" // NavIDCfg is the id for org configuration navigation node
+	NavIDFeatureFlags         = "feature-flags"
 	NavIDAlertsAndIncidents   = "alerts-and-incidents"
 	NavIDTestingAndSynthetics = "testing-and-synthetics"
 	NavIDAlerting             = "alerting"
@@ -56,6 +57,9 @@ const (
 	NavIDCfgAccess            = "cfg/access"
 	NavIDBookmarks            = "bookmarks"
 )
+
+// WeightFeatureFlags places the Feature flags section just after Administration.
+const WeightFeatureFlags = WeightConfig + 50
 
 type NavLink struct {
 	Id             string     `json:"id,omitempty"`
