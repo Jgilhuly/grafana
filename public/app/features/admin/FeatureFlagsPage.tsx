@@ -1,9 +1,11 @@
+import { css } from '@emotion/css';
 import { useCallback, useMemo, useState } from 'react';
 import { useAsync, useAsyncFn } from 'react-use';
 
+import { GrafanaTheme2 } from '@grafana/data';
 import { Trans, t } from '@grafana/i18n';
 import { config, getBackendSrv } from '@grafana/runtime';
-import { Alert, Badge, Box, FilterInput, InlineSwitch, Stack, Text } from '@grafana/ui';
+import { Alert, Badge, Box, FilterInput, InlineSwitch, Stack, Text, useStyles2 } from '@grafana/ui';
 import { Page } from 'app/core/components/Page/Page';
 import { contextSrv } from 'app/core/services/context_srv';
 import { AccessControlAction } from 'app/types/accessControl';
@@ -35,6 +37,7 @@ function stageBadgeColor(stage: string): 'blue' | 'orange' | 'green' | 'purple' 
 }
 
 export default function FeatureFlagsPage() {
+  const styles = useStyles2(getStyles);
   const canWrite = contextSrv.hasPermission(AccessControlAction.FeatureManagementWrite);
   const [search, setSearch] = useState('');
   const [flags, setFlags] = useState<FeatureFlagDTO[]>([]);
@@ -131,19 +134,19 @@ export default function FeatureFlagsPage() {
 
           {!loading && (
             <Box>
-              <table className="filter-table filter-table--hover">
+              <table className={`filter-table filter-table--hover ${styles.table}`}>
                 <thead>
                   <tr>
-                    <th>
+                    <th className={styles.nameCol}>
                       <Trans i18nKey="admin.feature-flags.table.name">Name</Trans>
                     </th>
                     <th>
                       <Trans i18nKey="admin.feature-flags.table.description">Description</Trans>
                     </th>
-                    <th>
+                    <th className={styles.stageCol}>
                       <Trans i18nKey="admin.feature-flags.table.stage">Stage</Trans>
                     </th>
-                    <th style={{ width: '100px' }}>
+                    <th className={styles.enabledCol}>
                       <Trans i18nKey="admin.feature-flags.table.enabled">Enabled</Trans>
                     </th>
                   </tr>
@@ -151,7 +154,7 @@ export default function FeatureFlagsPage() {
                 <tbody>
                   {filteredFlags.map((flag) => (
                     <tr key={flag.name}>
-                      <td>
+                      <td className={styles.nameCol}>
                         <Stack direction="column" gap={0.5}>
                           <Text weight="medium">{flag.name}</Text>
                           {(flag.requiresRestart || flag.frontendOnly) && (
@@ -172,13 +175,15 @@ export default function FeatureFlagsPage() {
                           )}
                         </Stack>
                       </td>
-                      <td>
-                        <Text color="secondary">{flag.description || '—'}</Text>
+                      <td className={styles.descriptionCol}>
+                        <div className={styles.descriptionText}>
+                          <Text color="secondary">{flag.description || '—'}</Text>
+                        </div>
                       </td>
-                      <td>
+                      <td className={styles.stageCol}>
                         <Badge text={flag.stage} color={stageBadgeColor(flag.stage)} />
                       </td>
-                      <td>
+                      <td className={styles.enabledCol}>
                         <InlineSwitch
                           value={flag.enabled}
                           disabled={!canWrite || !flag.writeable}
@@ -206,4 +211,31 @@ export default function FeatureFlagsPage() {
       </Page.Contents>
     </Page>
   );
+}
+
+function getStyles(theme: GrafanaTheme2) {
+  return {
+    table: css({
+      width: '100%',
+      tableLayout: 'fixed',
+    }),
+    nameCol: css({
+      width: '28%',
+      wordBreak: 'break-word',
+    }),
+    descriptionCol: css({
+      overflow: 'hidden',
+    }),
+    descriptionText: css({
+      overflow: 'hidden',
+      wordBreak: 'break-word',
+      whiteSpace: 'normal',
+    }),
+    stageCol: css({
+      width: '140px',
+    }),
+    enabledCol: css({
+      width: '100px',
+    }),
+  };
 }
